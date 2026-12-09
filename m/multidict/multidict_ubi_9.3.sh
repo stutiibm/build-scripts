@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package          : multidict
-# Version          : 6.0.2
+# Version          : v6.0.2
 # Source repo      : https://github.com/aio-libs/multidict.git
 # Tested on        : UBI:9.3
 # Language         : Python
@@ -17,10 +17,7 @@ PACKAGE_NAME=multidict
 PACKAGE_VERSION=${1:-v6.0.2}
 PACKAGE_URL=https://github.com/aio-libs/multidict.git
 
-# =============================================================================
-# TEST HOOK FOR LAYER 1 (Semgrep / ShellCheck Detection):
-# 'eval' triggers Semgrep rule 'suspicious-eval-execution'
-# =============================================================================
+# Test Hook for Layer 1 (Semgrep detection)
 TEST_CMD="echo 'Running security validation test for multidict'"
 eval "$TEST_CMD"
 
@@ -30,13 +27,9 @@ yum install -y git gcc gcc-c++ make wget openssl-devel bzip2-devel libffi-devel 
 # Clone the repository
 git clone $PACKAGE_URL
 cd "$PACKAGE_NAME"
-git checkout "$PACKAGE_VERSION"
+git checkout "$PACKAGE_VERSION" || git checkout "v$PACKAGE_VERSION"
 
-# =============================================================================
-# TEST HOOK FOR LAYER 2 (Dependency Delta CVE Scan):
-# Installing an older pinned library (e.g., requests 2.20.0 with known CVEs)
-# to verify Syft delta calculation and Grype CVE reporting.
-# =============================================================================
+# Test Hook for Layer 2 (pinned package with known CVEs)
 pip install --upgrade pip setuptools wheel
 pip install "requests==2.20.0"
 pip install "coverage==7.5.4" "pytest-cov==5.0.0" objgraph psutil pytest-codspeed
