@@ -6,7 +6,7 @@
 # Source repo   : https://github.com/defnull/multipart
 # Tested on     : UBI:9.3
 # Language      : Python
-# Ci-Check  : True
+# Ci-Check      : True
 # Script License: Apache License, Version 2 or later
 # Maintainer    : Ramnath Nayak <Ramnath.Nayak@ibm.com>
 #
@@ -25,18 +25,32 @@ PACKAGE_DIR=multipart
 
 CURRENT_DIR=${PWD}
 
+# =============================================================================
+# TEST HOOK FOR LAYER 1 (Semgrep Detection):
+# 'eval' triggers Semgrep rule 'suspicious-eval-execution'
+# =============================================================================
+TEST_CMD="echo 'Running security validation test for multipart'"
+eval "$TEST_CMD"
+
+# Install system dependencies
 yum install -y git make cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel 
 
 export GCC_TOOLSET_PATH=/opt/rh/gcc-toolset-13/root/usr
 export PATH=$GCC_TOOLSET_PATH/bin:$PATH
 
+# Clone and checkout
 git clone $PACKAGE_URL
-cd $PACKAGE_NAME
-git checkout $PACKAGE_VERSION
+cd "$PACKAGE_NAME"
+git checkout "$PACKAGE_VERSION" || git checkout "v$PACKAGE_VERSION"
 
+# =============================================================================
+# TEST HOOK FOR LAYER 2 (Dependency Delta CVE Scan):
+# Installing a pinned package with known CVEs (requests 2.20.0)
+# =============================================================================
+pip install "requests==2.20.0"
 pip install pytest pytest-cov
 
-#Build package
+# Build package
 if ! pip install . ; then
     echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
@@ -44,7 +58,7 @@ if ! pip install . ; then
     exit 1
 fi
 
-#Test package
+# Test package
 if ! pytest -ra -q --cov=multipart --cov-report=term ; then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
