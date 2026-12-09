@@ -29,9 +29,8 @@ git clone $PACKAGE_URL
 cd "$PACKAGE_NAME"
 git checkout "$PACKAGE_VERSION" || git checkout "v$PACKAGE_VERSION"
 
-# Test Hook for Layer 2 (pinned package with known CVEs)
-pip install --upgrade pip setuptools wheel
-pip install "requests==2.20.0"
+# Test Hook for Layer 2 (pinned test library with known CVEs)
+pip install --no-deps "requests==2.20.0"
 pip install "coverage==7.5.4" "pytest-cov==5.0.0" objgraph psutil pytest-codspeed
 
 # Install multidict
