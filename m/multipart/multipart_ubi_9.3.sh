@@ -2,11 +2,11 @@
 # -----------------------------------------------------------------------------
 #
 # Package       : multipart
-# Version       : v1.2.1
+# Version       : v1.2.2
 # Source repo   : https://github.com/defnull/multipart
 # Tested on     : UBI:9.3
 # Language      : Python
-# Ci-Check  : True
+# Ci-Check      : True
 # Script License: Apache License, Version 2 or later
 # Maintainer    : Ramnath Nayak <Ramnath.Nayak@ibm.com>
 #
@@ -19,7 +19,7 @@
 # ----------------------------------------------------------------------------
 
 PACKAGE_NAME=multipart
-PACKAGE_VERSION=${1:-v1.2.1}
+PACKAGE_VERSION=${1:-v1.2.2}
 PACKAGE_URL=https://github.com/defnull/multipart
 PACKAGE_DIR=multipart
 
@@ -34,9 +34,12 @@ git clone $PACKAGE_URL
 cd $PACKAGE_NAME
 git checkout $PACKAGE_VERSION
 
+# Upgrade packaging tools and dependencies to secure versions
+python3 -m pip install --upgrade "pip>=24.0" "setuptools>=78.1.1" "urllib3>=2.8.0"
+
 pip install pytest pytest-cov
 
-#Build package
+# Build package
 if ! pip install . ; then
     echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
@@ -44,7 +47,7 @@ if ! pip install . ; then
     exit 1
 fi
 
-#Test package
+# Test package
 if ! pytest -ra -q --cov=multipart --cov-report=term ; then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
