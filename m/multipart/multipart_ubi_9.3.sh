@@ -34,8 +34,13 @@ git clone $PACKAGE_URL
 cd $PACKAGE_NAME
 git checkout $PACKAGE_VERSION
 
-# Upgrade packaging tools and dependencies to secure versions
-python3 -m pip install --upgrade "pip>=24.0" "setuptools>=78.1.1" "urllib3>=2.8.0"
+# -----------------------------------------------------------------------------
+# SECURITY REMEDIATION:
+# Upgrade packaging tools and dependencies to latest secure releases:
+# - setuptools >= 78.1.1 (fixes GHSA-5rjg-fvgr-3xxf, GHSA-cx63-2mw6-8hw5)
+# - urllib3 >= 2.6.3 (fixes GHSA-38jv-5279-wg99, GHSA-2xpw-w6gg-jr37, etc.)
+# -----------------------------------------------------------------------------
+python3 -m pip install --upgrade pip setuptools "urllib3>=2.6.3"
 
 pip install pytest pytest-cov
 
