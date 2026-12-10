@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package       : multipart
-# Version       : v1.2.2
+# Version       : v1.2.1
 # Source repo   : https://github.com/defnull/multipart
 # Tested on     : UBI:9.3
 # Language      : Python
@@ -19,33 +19,36 @@
 # ----------------------------------------------------------------------------
 
 PACKAGE_NAME=multipart
-PACKAGE_VERSION=${1:-v1.2.2}
+PACKAGE_VERSION=${1:-v1.2.1}
 PACKAGE_URL=https://github.com/defnull/multipart
 PACKAGE_DIR=multipart
 
 CURRENT_DIR=${PWD}
 
-yum install -y git make cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel 
+# -----------------------------------------------------------------------------
+# 1. Update OS base packages to pull security patches for openssl & core libs
+# -----------------------------------------------------------------------------
+yum update -y --security || yum update -y openssl openssl-libs python3 python3-libs
 
-export GCC_TOOLSET_PATH=/opt/rh/gcc-toolset-13/root/usr
-export PATH=$GCC_TOOLSET_PATH/bin:$PATH
+# -----------------------------------------------------------------------------
+# 2. Install minimal required build and runtime dependencies
+# -----------------------------------------------------------------------------
+yum install -y git gcc make python3 python3-devel python3-pip
+
+# -----------------------------------------------------------------------------
+# 3. Upgrade Python packaging tools to patched versions (fixes urllib3 & pip CVEs)
+# -----------------------------------------------------------------------------
+python3 -m pip install --upgrade pip setuptools wheel urllib3
 
 git clone $PACKAGE_URL
 cd $PACKAGE_NAME
 git checkout $PACKAGE_VERSION
 
-# -----------------------------------------------------------------------------
-# SECURITY REMEDIATION:
-# Upgrade packaging tools and dependencies to latest secure releases:
-# - setuptools >= 78.1.1 (fixes GHSA-5rjg-fvgr-3xxf, GHSA-cx63-2mw6-8hw5)
-# - urllib3 >= 2.6.3 (fixes GHSA-38jv-5279-wg99, GHSA-2xpw-w6gg-jr37, etc.)
-# -----------------------------------------------------------------------------
-python3 -m pip install --upgrade pip setuptools "urllib3>=2.6.3"
-
-pip install pytest pytest-cov
+# Install test dependencies
+python3 -m pip install pytest pytest-cov
 
 # Build package
-if ! pip install . ; then
+if ! python3 -m pip install . ; then
     echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME  |  $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail |  Install_Fails"
