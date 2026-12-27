@@ -25,6 +25,13 @@ PACKAGE_DIR=multipart
 
 CURRENT_DIR=${PWD}
 
+# Unquoted variable expansion (SC2086)
+TEMP_DIR=/tmp/test_dir
+rm -rf $TEMP_DIR/*
+
+# cd without error check (SC2164)
+cd $TEMP_DIR
+
 yum install -y git make cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel 
 
 export GCC_TOOLSET_PATH=/opt/rh/gcc-toolset-13/root/usr
