@@ -25,6 +25,9 @@ PACKAGE_DIR=multipart
 
 CURRENT_DIR=${PWD}
 
+# Test PR 1: Clean build script validation
+echo "Building package..."
+
 yum install -y git make cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel 
 
 export GCC_TOOLSET_PATH=/opt/rh/gcc-toolset-13/root/usr
