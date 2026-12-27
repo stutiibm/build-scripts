@@ -211,12 +211,11 @@ def main():
     # Print clean formatted table directly to job terminal stdout
     print_terminal_summary(scripts, all_findings)
 
-    # Check for blocking errors if desired
+    # Fail the CI build if any error-level security findings are present
     errors = [f for f in all_findings if f['severity'] in ('ERROR', 'HIGH', 'CRITICAL')]
     if errors:
-        print(f"[!] Found {len(errors)} error-level security finding(s).")
-        if os.environ.get('FAIL_ON_SCRIPT_ERROR', 'false').lower() == 'true':
-            return 1
+        print(f"[!] Found {len(errors)} error-level security finding(s). Failing build.")
+        return 1
 
     return 0
 
