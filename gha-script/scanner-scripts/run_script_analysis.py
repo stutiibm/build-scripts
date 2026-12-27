@@ -100,6 +100,38 @@ def run_semgrep(scripts, rules_path):
     return results
 
 
+def print_terminal_summary(scripts, findings):
+    errors = [f for f in findings if f['severity'] in ('ERROR', 'HIGH', 'CRITICAL')]
+    warnings = [f for f in findings if f['severity'] in ('WARNING', 'WARN', 'MEDIUM')]
+    infos = [f for f in findings if f['severity'] not in ('ERROR', 'HIGH', 'CRITICAL', 'WARNING', 'WARN', 'MEDIUM')]
+
+    print("\n" + "=" * 80)
+    print("SCRIPT SECURITY ANALYSIS SUMMARY (ShellCheck + Semgrep)")
+    print("=" * 80)
+    print(f"Scripts Analyzed : {len(scripts)}")
+    print(f"High / Error     : {len(errors)}")
+    print(f"Medium / Warning : {len(warnings)}")
+    print(f"Info / Style     : {len(infos)}")
+    print("=" * 80)
+
+    if findings:
+        print("\nFINDINGS:")
+        for f in findings:
+            print(f" - [{f['tool']}] {f['severity']} {f['file']}:{f['line']} ({f['rule_id']}): {f['message']}")
+    else:
+        print("\nNo script security issues detected.")
+
+    server_url = os.environ.get('GITHUB_SERVER_URL', 'https://github.com')
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    if repo and run_id:
+        artifacts_url = f"{server_url}/{repo}/actions/runs/{run_id}#artifacts"
+        print(f"\nArtifact Report: script-security-analysis-report")
+        print(f"Artifact URL   : {artifacts_url}")
+
+    print("=" * 80 + "\n")
+
+
 def write_step_summary(scripts, findings):
     summary_file = os.environ.get('GITHUB_STEP_SUMMARY')
     if not summary_file:
@@ -173,18 +205,16 @@ def main():
         json.dump({'scripts': scripts, 'findings': all_findings}, f, indent=2)
     print(f"[*] Saved report to {report_path}")
 
-    # Write GitHub Step Summary
+    # Write GitHub Step Summary (Markdown on main summary page)
     write_step_summary(scripts, all_findings)
 
-    # Print summary to stdout
-    print(f"\n[=] Script Analysis Completed with {len(all_findings)} finding(s).")
-    for f in all_findings:
-        print(f" - [{f['tool']}] {f['severity']} {f['file']}:{f['line']} ({f['rule_id']}): {f['message']}")
+    # Print clean formatted table directly to job terminal stdout
+    print_terminal_summary(scripts, all_findings)
 
     # Check for blocking errors if desired
     errors = [f for f in all_findings if f['severity'] in ('ERROR', 'HIGH', 'CRITICAL')]
     if errors:
-        print(f"\n[!] Found {len(errors)} error-level security finding(s).")
+        print(f"[!] Found {len(errors)} error-level security finding(s).")
         if os.environ.get('FAIL_ON_SCRIPT_ERROR', 'false').lower() == 'true':
             return 1
 
