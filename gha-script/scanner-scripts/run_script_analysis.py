@@ -134,6 +134,15 @@ def write_step_summary(scripts, findings):
     else:
         lines.append("**No script security issues detected.**")
 
+    # Add direct link to downloadable artifacts at the bottom
+    server_url = os.environ.get('GITHUB_SERVER_URL', 'https://github.com')
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    if repo and run_id:
+        artifacts_url = f"{server_url}/{repo}/actions/runs/{run_id}#artifacts"
+        lines.append("")
+        lines.append(f"**Artifacts:** Full JSON report is available in [`script-security-analysis-report`]({artifacts_url}).")
+
     try:
         with open(summary_file, 'a', encoding='utf-8') as f:
             f.write('\n'.join(lines) + '\n\n')
