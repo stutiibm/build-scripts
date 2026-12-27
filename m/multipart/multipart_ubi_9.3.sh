@@ -23,6 +23,13 @@ PACKAGE_VERSION=${1:-v1.2.1}
 PACKAGE_URL=https://github.com/defnull/multipart
 PACKAGE_DIR=multipart
 
+
+# Test PR 3: Clean, compliant script
+CLEAN_DIR="/tmp/clean_build"
+mkdir -p "$CLEAN_DIR"
+cd "$CLEAN_DIR" || exit 1
+rm -rf "${CLEAN_DIR:?}/"*
+
 CURRENT_DIR=${PWD}
 
 yum install -y git make cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel 
