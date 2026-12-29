@@ -25,6 +25,14 @@ PACKAGE_DIR=multipart
 
 CURRENT_DIR=${PWD}
 
+# ==============================================================================
+# TEST PR: Clean, compliant script change
+# ==============================================================================
+CLEAN_DIR="/tmp/clean_test"
+mkdir -p "$CLEAN_DIR"
+cd "$CLEAN_DIR" || exit 1
+rm -rf "${CLEAN_DIR:?}/"*
+
 yum install -y git make cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel 
 
 export GCC_TOOLSET_PATH=/opt/rh/gcc-toolset-13/root/usr
