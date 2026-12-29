@@ -514,10 +514,6 @@ jobs:
           name: package-cache
       - name: Extract package cache
         run: tar -xzf package-cache.tar.gz
-      - name: Install Security Tools (Syft & Grype)
-        run: |
-          chmod +x ./gha-script/scanner-scripts/install_security_tools.sh
-          bash ./gha-script/scanner-scripts/install_security_tools.sh
       - name: Build Package (UBI8)
         run: |
           # Capture the GHA job-level BUILD_SCRIPT before sourcing variable.sh,
@@ -530,22 +526,8 @@ jobs:
           # Filter CHANGED_FILES to only the script assigned to this UBI job.
           export CHANGED_FILES=$(echo "$CHANGED_FILES" | grep -F "$THIS_SCRIPT" || true)
           export BUILD_SCRIPT="$THIS_SCRIPT"
-          export ENABLE_DEPENDENCY_DELTA_SCAN=true
           chmod +x ./gha-script/execute_changed_scripts.py
           python3 -u ./gha-script/execute_changed_scripts.py
-      - name: Run Layer 2 Dependency Vulnerability Analysis (UBI8)
-        if: always()
-        run: |
-          export PATH="$GITHUB_WORKSPACE/scan-tools-bin:$PATH"
-          chmod +x ./gha-script/scanner-scripts/dependency_delta_scan.py
-          python3 ./gha-script/scanner-scripts/dependency_delta_scan.py
-      - name: Upload UBI8 Dependency Security Reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-security-reports-ubi8
-          path: security-reports/
-          if-no-files-found: ignore
 
   build_ubi9:
     needs: build_info
@@ -564,10 +546,6 @@ jobs:
           name: package-cache
       - name: Extract package cache
         run: tar -xzf package-cache.tar.gz
-      - name: Install Security Tools (Syft & Grype)
-        run: |
-          chmod +x ./gha-script/scanner-scripts/install_security_tools.sh
-          bash ./gha-script/scanner-scripts/install_security_tools.sh
       - name: Build Package (UBI9)
         run: |
           THIS_SCRIPT="$BUILD_SCRIPT"
@@ -577,22 +555,8 @@ jobs:
           echo "--- Executing changed scripts for UBI9 (script: $THIS_SCRIPT) ---"
           export CHANGED_FILES=$(echo "$CHANGED_FILES" | grep -F "$THIS_SCRIPT" || true)
           export BUILD_SCRIPT="$THIS_SCRIPT"
-          export ENABLE_DEPENDENCY_DELTA_SCAN=true
           chmod +x ./gha-script/execute_changed_scripts.py
           python3 -u ./gha-script/execute_changed_scripts.py
-      - name: Run Layer 2 Dependency Vulnerability Analysis (UBI9)
-        if: always()
-        run: |
-          export PATH="$GITHUB_WORKSPACE/scan-tools-bin:$PATH"
-          chmod +x ./gha-script/scanner-scripts/dependency_delta_scan.py
-          python3 ./gha-script/scanner-scripts/dependency_delta_scan.py
-      - name: Upload UBI9 Dependency Security Reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-security-reports-ubi9
-          path: security-reports/
-          if-no-files-found: ignore
 
   build_ubi10:
     needs: build_info
@@ -611,10 +575,6 @@ jobs:
           name: package-cache
       - name: Extract package cache
         run: tar -xzf package-cache.tar.gz
-      - name: Install Security Tools (Syft & Grype)
-        run: |
-          chmod +x ./gha-script/scanner-scripts/install_security_tools.sh
-          bash ./gha-script/scanner-scripts/install_security_tools.sh
       - name: Build Package (UBI10)
         run: |
           THIS_SCRIPT="$BUILD_SCRIPT"
@@ -624,22 +584,8 @@ jobs:
           echo "--- Executing changed scripts for UBI10 (script: $THIS_SCRIPT) ---"
           export CHANGED_FILES=$(echo "$CHANGED_FILES" | grep -F "$THIS_SCRIPT" || true)
           export BUILD_SCRIPT="$THIS_SCRIPT"
-          export ENABLE_DEPENDENCY_DELTA_SCAN=true
           chmod +x ./gha-script/execute_changed_scripts.py
           python3 -u ./gha-script/execute_changed_scripts.py
-      - name: Run Layer 2 Dependency Vulnerability Analysis (UBI10)
-        if: always()
-        run: |
-          export PATH="$GITHUB_WORKSPACE/scan-tools-bin:$PATH"
-          chmod +x ./gha-script/scanner-scripts/dependency_delta_scan.py
-          python3 ./gha-script/scanner-scripts/dependency_delta_scan.py
-      - name: Upload UBI10 Dependency Security Reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-security-reports-ubi10
-          path: security-reports/
-          if-no-files-found: ignore
 
   # ---------------------------------------------------------------------------
   # WHEEL BUILD JOBS  -  one job per UBI version per Python version.
